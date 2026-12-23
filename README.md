@@ -11,7 +11,7 @@ The relics decide the ending: bring back all eight for the good one, miss any an
 other. The game is in Portuguese, and the settings menu switches it to English.
 
 My first game project, written in C with [raylib](https://www.raylib.com/) in 2023 by
-Augusto Mattei Grohmann.
+Augusto Mattei Grohmann and [João Gabriel Pereira](https://github.com/jGp34).
 
 ![Level 1](docs/screenshot.png)
 
