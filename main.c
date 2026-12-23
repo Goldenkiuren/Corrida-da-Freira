@@ -99,6 +99,58 @@ typedef struct Placar //Caracteristicas de cada posição do placar
     int resultado; //Como a partida terminou: 0 game over, 1 final ruim, 2 final bom
 } PLACAR;
 
+int idioma = 0; //Idioma dos textos do jogo: 0 português, 1 inglês. É global para que todas as funções consigam usar
+
+//Função Texto
+//Recebe o mesmo texto em português e em inglês e retorna o do idioma escolhido nas configurações
+const char *Texto(const char *portugues, const char *ingles)
+{
+    if(idioma == 1)
+    {
+        return ingles;
+    }
+    return portugues;
+}
+
+//Função TexturaIdioma
+//Igual à função Texto, mas para as imagens que têm texto escrito nelas
+Texture TexturaIdioma(Texture portugues, Texture ingles)
+{
+    if(idioma == 1)
+    {
+        return ingles;
+    }
+    return portugues;
+}
+
+//Função SalvaIdioma
+//Grava o idioma escolhido em idioma.txt, para que continue o mesmo ao abrir o jogo de novo
+void SalvaIdioma(void)
+{
+    FILE *arquivoIdioma;
+    if((arquivoIdioma = fopen("idioma.txt", "w"))) //Caso o arquivo possa ser criado
+    {
+        fprintf(arquivoIdioma, "%d\n", idioma);
+        fclose(arquivoIdioma);
+    }
+}
+
+//Função CarregaIdioma
+//Lê o idioma de idioma.txt. Sem o arquivo, ou com um valor inválido, o jogo fica em português
+void CarregaIdioma(void)
+{
+    FILE *arquivoIdioma;
+    idioma = 0;
+    if((arquivoIdioma = fopen("idioma.txt", "r"))) //Caso o arquivo exista
+    {
+        if(fscanf(arquivoIdioma, "%d", &idioma) != 1 || (idioma != 0 && idioma != 1))
+        {
+            idioma = 0;
+        }
+        fclose(arquivoIdioma);
+    }
+}
+
 //Função FecharJanela
 //Fecha o jogo caso o botão de fechar da janela seja clicado
 void FecharJanela(void)
@@ -190,7 +242,7 @@ void SelecionadorMenus(int *opcao, int opcaoMax)
 
 //Função config
 //Abre o menu de configurações, com as opções voltar, controles, dificuldade, mutar/desmutar, modo Deus e formatar
-void Config(Music som, int *musica, Texture textura, Sound introducao, Sound selecionar, int *dificuldade, int *vida, int *modoDeus)
+void Config(Music som, int *musica, Texture textura, Texture texturaIngles, Sound introducao, Sound selecionar, int *dificuldade, int *vida, int *modoDeus)
 {
     int config = 1, opcaoConfig = 1, k;
     EndDrawing();
@@ -201,16 +253,17 @@ void Config(Music som, int *musica, Texture textura, Sound introducao, Sound sel
         Musica(som, *musica);
         ClearBackground(BLACK);
 		//Desenho dos retângulos das opções
-        DrawRectangle(LARGURA / 8, ALTURA * 1 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
-        DrawRectangle(LARGURA / 8 , ALTURA * 2.5 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
-        DrawRectangle(LARGURA / 8, ALTURA * 4 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
-        DrawRectangle(LARGURA / 8, ALTURA * 5.5 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
-        DrawRectangle(LARGURA / 8, ALTURA * 7 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
-        DrawRectangle(LARGURA / 8, ALTURA * 8.5 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
+        DrawRectangle(LARGURA / 8, ALTURA * 0.6 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
+        DrawRectangle(LARGURA / 8 , ALTURA * 1.8 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
+        DrawRectangle(LARGURA / 8, ALTURA * 3.0 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
+        DrawRectangle(LARGURA / 8, ALTURA * 4.2 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
+        DrawRectangle(LARGURA / 8, ALTURA * 5.4 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
+        DrawRectangle(LARGURA / 8, ALTURA * 6.6 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
+        DrawRectangle(LARGURA / 8, ALTURA * 7.8 / 10, LARGURA * 6 / 8, ALTURA / 12, LIME);
         switch(opcaoConfig)
         {//Para cada opção selecionada, é desenhado um retângulo por cima do primeiro mostrando qual está selecionada
             case 1: //Opção voltar
-                DrawRectangle(LARGURA / 8, ALTURA * 1 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                DrawRectangle(LARGURA / 8, ALTURA * 0.6 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
@@ -218,19 +271,19 @@ void Config(Music som, int *musica, Texture textura, Sound introducao, Sound sel
                 }
                 break;
             case 2://Opção controles
-                DrawRectangle(LARGURA / 8 , ALTURA * 2.5 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                DrawRectangle(LARGURA / 8 , ALTURA * 1.8 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     if(IsKeyPressed(KEY_ENTER))
                     {
                         PlaySound(selecionar);
                         EndDrawing();
-                        Controles(som, *musica, textura, introducao, selecionar); //Abre a tela de controles
+                        Controles(som, *musica, TexturaIdioma(textura, texturaIngles), introducao, selecionar); //Abre a tela de controles no idioma escolhido
                     }
                 }
                 break;
             case 3://Opção dificuldade
-                DrawRectangle(LARGURA / 8, ALTURA * 4 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                DrawRectangle(LARGURA / 8, ALTURA * 3.0 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     if(IsKeyPressed(KEY_ENTER))
@@ -249,7 +302,7 @@ void Config(Music som, int *musica, Texture textura, Sound introducao, Sound sel
                 }
                 break;
             case 4://Opção mutar/desmutar musica
-                DrawRectangle(LARGURA / 8, ALTURA * 5.5 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                DrawRectangle(LARGURA / 8, ALTURA * 4.2 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
@@ -264,7 +317,7 @@ void Config(Music som, int *musica, Texture textura, Sound introducao, Sound sel
                 }
                 break;
             case 5: //Modo Deus
-                DrawRectangle(LARGURA / 8, ALTURA * 7 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                DrawRectangle(LARGURA / 8, ALTURA * 5.4 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
@@ -280,7 +333,7 @@ void Config(Music som, int *musica, Texture textura, Sound introducao, Sound sel
                 break;
 
             case 6: //Formatar saves e placar
-                DrawRectangle(LARGURA / 8, ALTURA * 8.5 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                DrawRectangle(LARGURA / 8, ALTURA * 6.6 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
                 if(IsKeyPressed(KEY_ENTER))
                 {
                     PlaySound(selecionar);
@@ -292,20 +345,37 @@ void Config(Music som, int *musica, Texture textura, Sound introducao, Sound sel
 					remove("placar.txt"); //Apaga o placar
                 }
                 break;
+            case 7: //Idioma
+                DrawRectangle(LARGURA / 8, ALTURA * 7.8 / 10, LARGURA * 6 / 8, ALTURA / 12, DARKGREEN);
+                if(IsKeyPressed(KEY_ENTER))
+                {
+                    PlaySound(selecionar);
+                    if(idioma == 0) //Troca entre português e inglês
+                    {
+                        idioma = 1;
+                    }
+                    else
+                    {
+                        idioma = 0;
+                    }
+                    SalvaIdioma();
+                }
+                break;
         }
 		//Textos das opções
-        DrawText("Voltar", LARGURA / 2 - (MeasureText("Voltar", 60) / 2), ALTURA * 1 / 10, 60, WHITE);
-        DrawText("Controles", LARGURA / 2 - (MeasureText("Controles", 60) / 2), ALTURA * 2.5 / 10, 60, WHITE);
-        DrawText("Dificuldade", LARGURA / 2 - (MeasureText("Dificuldade", 60) / 2), ALTURA * 4 / 10, 60, WHITE);
-        DrawText("Mutar/Desmutar Musica", LARGURA / 2 - (MeasureText("Mutar/Desmutar Musica", 60) / 2), ALTURA * 5.5 / 10, 60, WHITE);
-        DrawText("Modo Deus", LARGURA / 2 - (MeasureText("Modo Deus", 60) / 2), ALTURA * 7 / 10, 60, WHITE);
-        DrawText("Formatar Saves e Placar", LARGURA / 2 - (MeasureText("Formatar Saves e Placar", 60) / 2), ALTURA * 8.5 / 10, 60, WHITE);
-        DrawText("Aviso! Mudar a dificuldade reinicia o mapa!", LARGURA / 2 - (MeasureText("Aviso! Mudar a dificuldade reinicia o mapa!", 30) / 2), ALTURA * 9.5 / 10, 30, RED);
+        DrawText(Texto("Voltar", "Back"), LARGURA / 2 - (MeasureText(Texto("Voltar", "Back"), 60) / 2), ALTURA * 0.6 / 10, 60, WHITE);
+        DrawText(Texto("Controles", "Controls"), LARGURA / 2 - (MeasureText(Texto("Controles", "Controls"), 60) / 2), ALTURA * 1.8 / 10, 60, WHITE);
+        DrawText(Texto("Dificuldade", "Difficulty"), LARGURA / 2 - (MeasureText(Texto("Dificuldade", "Difficulty"), 60) / 2), ALTURA * 3.0 / 10, 60, WHITE);
+        DrawText(Texto("Mutar/Desmutar Musica", "Mute/Unmute Music"), LARGURA / 2 - (MeasureText(Texto("Mutar/Desmutar Musica", "Mute/Unmute Music"), 60) / 2), ALTURA * 4.2 / 10, 60, WHITE);
+        DrawText(Texto("Modo Deus", "God Mode"), LARGURA / 2 - (MeasureText(Texto("Modo Deus", "God Mode"), 60) / 2), ALTURA * 5.4 / 10, 60, WHITE);
+        DrawText(Texto("Formatar Saves e Placar", "Erase Saves and Scores"), LARGURA / 2 - (MeasureText(Texto("Formatar Saves e Placar", "Erase Saves and Scores"), 60) / 2), ALTURA * 6.6 / 10, 60, WHITE);
+        DrawText(Texto("Idioma: Portugues", "Language: English"), LARGURA / 2 - (MeasureText(Texto("Idioma: Portugues", "Language: English"), 60) / 2), ALTURA * 7.8 / 10, 60, WHITE);
+        DrawText(Texto("Aviso! Mudar a dificuldade reinicia o mapa!", "Warning! Changing the difficulty restarts the level!"), LARGURA / 2 - (MeasureText(Texto("Aviso! Mudar a dificuldade reinicia o mapa!", "Warning! Changing the difficulty restarts the level!"), 30) / 2), ALTURA * 9.1 / 10, 30, RED);
         if(IsKeyPressed(KEY_ESCAPE))
         {
             config = 0; //Quebra o laço ao apertar esc
         }
-        SelecionadorMenus(&opcaoConfig, 6); //Permite a seleção das opções com WASD ou as setas
+        SelecionadorMenus(&opcaoConfig, 7); //Permite a seleção das opções com WASD ou as setas
         EndDrawing();
     }
 }
@@ -362,7 +432,7 @@ void DesbloqueiaSkin(int *skinDesbloqueada, int skinEscolhida)
         *skinDesbloqueada = 1;
         SalvaSkins(*skinDesbloqueada, skinEscolhida);
         DrawRectangle(0, ALTURA * 8.5 / 10, LARGURA, ALTURA / 10, Fade(BLACK, 0.6f)); //Faixa escura para o texto ser legível sobre a imagem
-        DrawText("Nova skin desbloqueada: Freira Celestial!", LARGURA / 2 - (MeasureText("Nova skin desbloqueada: Freira Celestial!", 40) / 2), ALTURA * 8.8 / 10, 40, GOLD);
+        DrawText(Texto("Nova skin desbloqueada: Freira Celestial!", "New skin unlocked: Celestial Nun!"), LARGURA / 2 - (MeasureText(Texto("Nova skin desbloqueada: Freira Celestial!", "New skin unlocked: Celestial Nun!"), 40) / 2), ALTURA * 8.8 / 10, 40, GOLD);
     }
 }
 
@@ -458,20 +528,20 @@ void Skins(Music som, int musica, Sound selecionar, Sound bloqueada, Texture fre
         DrawTexturePro(freiraClassica, (Rectangle){0, 0, QUADRADO, QUADRADO}, (Rectangle){LARGURA / 8 + 10, ALTURA * 4.5 / 10 + 3, QUADRADO * 3, QUADRADO * 3}, (Vector2){0, 0}, 0, WHITE);
         DrawTexturePro(freiraCelestial, (Rectangle){0, 0, QUADRADO, QUADRADO}, (Rectangle){LARGURA / 8 + 10, ALTURA * 6.5 / 10 + 3, QUADRADO * 3, QUADRADO * 3}, (Vector2){0, 0}, 0, corPrevia);
         //Textos das opções, com a skin em uso marcada
-        DrawText("Voltar", LARGURA / 2 - (MeasureText("Voltar", 60) / 2), ALTURA * 2.5 / 10, 60, WHITE);
+        DrawText(Texto("Voltar", "Back"), LARGURA / 2 - (MeasureText(Texto("Voltar", "Back"), 60) / 2), ALTURA * 2.5 / 10, 60, WHITE);
         if(*skinEscolhida == 1)
         {
-            DrawText("Freira Classica (em uso)", LARGURA / 2 - (MeasureText("Freira Classica (em uso)", 50) / 2), ALTURA * 4.6 / 10, 50, WHITE);
-            DrawText("Freira Celestial", LARGURA / 2 - (MeasureText("Freira Celestial", 50) / 2), ALTURA * 6.6 / 10, 50, WHITE);
+            DrawText(Texto("Freira Classica (em uso)", "Classic Nun (in use)"), LARGURA / 2 - (MeasureText(Texto("Freira Classica (em uso)", "Classic Nun (in use)"), 50) / 2), ALTURA * 4.6 / 10, 50, WHITE);
+            DrawText(Texto("Freira Celestial", "Celestial Nun"), LARGURA / 2 - (MeasureText(Texto("Freira Celestial", "Celestial Nun"), 50) / 2), ALTURA * 6.6 / 10, 50, WHITE);
         }
         else
         {
-            DrawText("Freira Classica", LARGURA / 2 - (MeasureText("Freira Classica", 50) / 2), ALTURA * 4.6 / 10, 50, WHITE);
-            DrawText("Freira Celestial (em uso)", LARGURA / 2 - (MeasureText("Freira Celestial (em uso)", 50) / 2), ALTURA * 6.6 / 10, 50, WHITE);
+            DrawText(Texto("Freira Classica", "Classic Nun"), LARGURA / 2 - (MeasureText(Texto("Freira Classica", "Classic Nun"), 50) / 2), ALTURA * 4.6 / 10, 50, WHITE);
+            DrawText(Texto("Freira Celestial (em uso)", "Celestial Nun (in use)"), LARGURA / 2 - (MeasureText(Texto("Freira Celestial (em uso)", "Celestial Nun (in use)"), 50) / 2), ALTURA * 6.6 / 10, 50, WHITE);
         }
         if(skinDesbloqueada == 0)
         {
-            DrawText("Termine o jogo com todas as reliquias para desbloquear!", LARGURA / 2 - (MeasureText("Termine o jogo com todas as reliquias para desbloquear!", 30) / 2), ALTURA * 7.6 / 10, 30, RED);
+            DrawText(Texto("Termine o jogo com todas as reliquias para desbloquear!", "Finish the game with every relic to unlock!"), LARGURA / 2 - (MeasureText(Texto("Termine o jogo com todas as reliquias para desbloquear!", "Finish the game with every relic to unlock!"), 30) / 2), ALTURA * 7.6 / 10, 30, RED);
         }
         if(IsKeyPressed(KEY_ESCAPE))
         {
@@ -574,21 +644,21 @@ void RegistraPlacar(int pontuacao, int fase, int reliquias, int resultado, int m
         ClearBackground(BLACK);
         if(resultado == 0)
         {
-            DrawText("Fim de jogo!", LARGURA / 2 - (MeasureText("Fim de jogo!", 80) / 2), ALTURA * 1 / 10, 80, RED);
+            DrawText(Texto("Fim de jogo!", "Game over!"), LARGURA / 2 - (MeasureText(Texto("Fim de jogo!", "Game over!"), 80) / 2), ALTURA * 1 / 10, 80, RED);
         }
         else
         {
-            DrawText("Voce terminou o jogo!", LARGURA / 2 - (MeasureText("Voce terminou o jogo!", 80) / 2), ALTURA * 1 / 10, 80, GOLD);
+            DrawText(Texto("Voce terminou o jogo!", "You finished the game!"), LARGURA / 2 - (MeasureText(Texto("Voce terminou o jogo!", "You finished the game!"), 80) / 2), ALTURA * 1 / 10, 80, GOLD);
         }
-        DrawText(TextFormat("%d pontos: %do lugar no placar!", pontuacao, posicao + 1), LARGURA / 2 - (MeasureText(TextFormat("%d pontos: %do lugar no placar!", pontuacao, posicao + 1), 40) / 2), ALTURA * 3 / 10, 40, WHITE);
-        DrawText("Digite seu nome:", LARGURA / 2 - (MeasureText("Digite seu nome:", 40) / 2), ALTURA * 4.5 / 10, 40, WHITE);
+        DrawText(TextFormat(Texto("%d pontos: %do lugar no placar!", "%d points: #%d on the scoreboard!"), pontuacao, posicao + 1), LARGURA / 2 - (MeasureText(TextFormat(Texto("%d pontos: %do lugar no placar!", "%d points: #%d on the scoreboard!"), pontuacao, posicao + 1), 40) / 2), ALTURA * 3 / 10, 40, WHITE);
+        DrawText(Texto("Digite seu nome:", "Type your name:"), LARGURA / 2 - (MeasureText(Texto("Digite seu nome:", "Type your name:"), 40) / 2), ALTURA * 4.5 / 10, 40, WHITE);
         DrawRectangle(LARGURA / 4, ALTURA * 5.5 / 10, LARGURA / 2, ALTURA / 10, DARKGRAY); //Caixa do nome
         DrawText(nome, LARGURA / 2 - (MeasureText(nome, 60) / 2), ALTURA * 5.6 / 10, 60, WHITE);
         if((contador / 30) % 2 == 0 && letras < TAMANHO_NOME - 1) //Cursor piscando depois do nome
         {
             DrawText("_", LARGURA / 2 + (MeasureText(nome, 60) / 2) + 5, ALTURA * 5.6 / 10, 60, WHITE);
         }
-        DrawText("Letras e numeros, Enter para confirmar", LARGURA / 2 - (MeasureText("Letras e numeros, Enter para confirmar", 30) / 2), ALTURA * 7.5 / 10, 30, GRAY);
+        DrawText(Texto("Letras e numeros, Enter para confirmar", "Letters and numbers, Enter to confirm"), LARGURA / 2 - (MeasureText(Texto("Letras e numeros, Enter para confirmar", "Letters and numbers, Enter to confirm"), 30) / 2), ALTURA * 7.5 / 10, 30, GRAY);
         EndDrawing();
     }
     if(total < MAX_PLACAR) //Se o placar estiver cheio, a última posição é descartada
@@ -622,16 +692,16 @@ void MostraPlacar(Music som, int musica, Sound selecionar)
         BeginDrawing();
         Musica(som, musica);
         ClearBackground(BLACK);
-        DrawText("Placar", LARGURA / 2 - (MeasureText("Placar", 80) / 2), ALTURA * 0.25 / 10, 80, GOLD);
+        DrawText(Texto("Placar", "Scores"), LARGURA / 2 - (MeasureText(Texto("Placar", "Scores"), 80) / 2), ALTURA * 0.25 / 10, 80, GOLD);
         //Cabeçalho da tabela
         DrawText("#", LARGURA / 16, ALTURA * 1.6 / 10, 30, GRAY);
-        DrawText("Nome", LARGURA * 2 / 16, ALTURA * 1.6 / 10, 30, GRAY);
-        DrawText("Pontos", LARGURA * 6 / 16, ALTURA * 1.6 / 10, 30, GRAY);
-        DrawText("Resultado", LARGURA * 9 / 16, ALTURA * 1.6 / 10, 30, GRAY);
-        DrawText("Reliquias", LARGURA * 13 / 16, ALTURA * 1.6 / 10, 30, GRAY);
+        DrawText(Texto("Nome", "Name"), LARGURA * 2 / 16, ALTURA * 1.6 / 10, 30, GRAY);
+        DrawText(Texto("Pontos", "Points"), LARGURA * 6 / 16, ALTURA * 1.6 / 10, 30, GRAY);
+        DrawText(Texto("Resultado", "Result"), LARGURA * 9 / 16, ALTURA * 1.6 / 10, 30, GRAY);
+        DrawText(Texto("Reliquias", "Relics"), LARGURA * 13 / 16, ALTURA * 1.6 / 10, 30, GRAY);
         if(total == 0)
         {
-            DrawText("Ninguem no placar ainda. Termine uma partida!", LARGURA / 2 - (MeasureText("Ninguem no placar ainda. Termine uma partida!", 30) / 2), ALTURA * 4.5 / 10, 30, WHITE);
+            DrawText(Texto("Ninguem no placar ainda. Termine uma partida!", "No scores yet. Finish a run!"), LARGURA / 2 - (MeasureText(Texto("Ninguem no placar ainda. Termine uma partida!", "No scores yet. Finish a run!"), 30) / 2), ALTURA * 4.5 / 10, 30, WHITE);
         }
         for(j = 0; j < total; j++)
         {//Uma linha por posição, o primeiro lugar em dourado
@@ -645,19 +715,19 @@ void MostraPlacar(Music som, int musica, Sound selecionar)
             DrawText(TextFormat("%d", placar[j].pontuacao), LARGURA * 6 / 16, ALTURA * 2.2 / 10 + j * 50, 30, cor);
             if(placar[j].resultado == 2)
             {
-                DrawText("Final bom", LARGURA * 9 / 16, ALTURA * 2.2 / 10 + j * 50, 30, cor);
+                DrawText(Texto("Final bom", "Good ending"), LARGURA * 9 / 16, ALTURA * 2.2 / 10 + j * 50, 30, cor);
             }
             else if(placar[j].resultado == 1)
             {
-                DrawText("Final ruim", LARGURA * 9 / 16, ALTURA * 2.2 / 10 + j * 50, 30, cor);
+                DrawText(Texto("Final ruim", "Bad ending"), LARGURA * 9 / 16, ALTURA * 2.2 / 10 + j * 50, 30, cor);
             }
             else
             {
-                DrawText(TextFormat("Fase %d", placar[j].fase), LARGURA * 9 / 16, ALTURA * 2.2 / 10 + j * 50, 30, cor);
+                DrawText(TextFormat(Texto("Fase %d", "Level %d"), placar[j].fase), LARGURA * 9 / 16, ALTURA * 2.2 / 10 + j * 50, 30, cor);
             }
             DrawText(TextFormat("%d", placar[j].reliquias), LARGURA * 13 / 16, ALTURA * 2.2 / 10 + j * 50, 30, cor);
         }
-        DrawText("Enter ou Esc para voltar", LARGURA / 2 - (MeasureText("Enter ou Esc para voltar", 30) / 2), ALTURA * 9.3 / 10, 30, GRAY);
+        DrawText(Texto("Enter ou Esc para voltar", "Enter or Esc to go back"), LARGURA / 2 - (MeasureText(Texto("Enter ou Esc para voltar", "Enter or Esc to go back"), 30) / 2), ALTURA * 9.3 / 10, 30, GRAY);
         if(IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_ESCAPE))
         {
             PlaySound(selecionar);
@@ -694,6 +764,7 @@ int main(void)
 	//Carregando texturas
 	Texture fundo = {0};
     Texture controles = LoadTexture("./images/controles.png");
+    Texture controlesIngles = LoadTexture("./images/controlesIngles.png"); //Tela de controles em inglês
     Texture save = LoadTexture("./images/save.png");
     Texture seta = LoadTexture("./images/seta.png");
     Texture blocoNormal = LoadTexture("./images/blocoNormal.png");
@@ -705,11 +776,13 @@ int main(void)
     Texture monstro1 = LoadTexture("./images/monstro1.png");
     Texture gameOver = LoadTexture("./images/gameOver.png");
     Texture levelComplete = LoadTexture("./images/levelComplete.png");
+    Texture levelCompleteIngles = LoadTexture("./images/levelCompleteIngles.png"); //Tela de fase completa em inglês
     Texture finalBom = LoadTexture("./images/finalBom.png");
     Texture finalRuim = LoadTexture("./images/finalRuim.png");
     Texture freiraClassica = LoadTexture("./images/jogador.png");
     Texture freiraCelestial = LoadTexture("./images/jogadorCelestial.png"); //Skin desbloqueada ao terminar o jogo com todas as relíquias
     CarregaSkins(&skinDesbloqueada, &skinEscolhida, &jogador.skin, freiraClassica, freiraCelestial); //Lê as skins salvas
+    CarregaIdioma(); //Lê o idioma salvo
     portal.portal = LoadTexture("./images/portal.png");
     reliquia.reliquia = LoadTexture("./images/reliquia.png");
     jogador.objeto = LoadTexture("./images/objeto.png");
@@ -784,7 +857,7 @@ int main(void)
         //--------------------------------------------------------------------------------------
         if(iniciou == 0) //Tela de controles, exibida uma única vez ao iniciar o jogo
         {
-            iniciou = Controles(intrasport, musica, controles, introducao, selecionar);
+            iniciou = Controles(intrasport, musica, TexturaIdioma(controles, controlesIngles), introducao, selecionar);
         }
         BeginDrawing();
         ClearBackground(BLACK);
@@ -850,7 +923,7 @@ int main(void)
                         BeginDrawing();
                         ClearBackground(BLACK);
 						//Textos da tela de seleção de save
-                        DrawText("Escolha um save para jogar!", (LARGURA / 2) - (MeasureText("Escolha um save para jogar!", 60) / 2), ALTURA * 0.25 / 10 , 60, RAYWHITE);
+                        DrawText(Texto("Escolha um save para jogar!", "Choose a save to play!"), (LARGURA / 2) - (MeasureText(Texto("Escolha um save para jogar!", "Choose a save to play!"), 60) / 2), ALTURA * 0.25 / 10 , 60, RAYWHITE);
                         DrawText("Save 1", (LARGURA / 16) + (DIMENSOES_SAVE / 2) - (MeasureText("Save 1", 30) / 2), ALTURA * 2.6 / 10 , 30, RED);
                         DrawText("Save 2", (LARGURA * 3 / 8) + (DIMENSOES_SAVE / 2) - (MeasureText("Save 2", 30) / 2), ALTURA * 2.6 / 10 , 30, RED);
                         DrawText("Save 3", (LARGURA * 11 / 16) + (DIMENSOES_SAVE / 2) - (MeasureText("Save 3", 30) / 2), ALTURA * 2.6 / 10 , 30, RED);
@@ -896,7 +969,7 @@ int main(void)
                                 break;
 
                         }
-                        DrawText("Selecione para voltar", 10, ALTURA  * 15 / 16, 40, GOLD); //Texto da opção de voltar
+                        DrawText(Texto("Selecione para voltar", "Select to go back"), 10, ALTURA  * 15 / 16, 40, GOLD); //Texto da opção de voltar
 						//Opção de save selecionada
                         if((IsKeyPressed(KEY_ENTER) || partida == 1) && saves.opcao != 4) //Executa se a opção não for a 3 (que é o retorno) e continua em execução caso tenha sido selecionada pela primeira vez com enter
                         {
@@ -1683,7 +1756,7 @@ int main(void)
                                         }
                                         else
                                         {//Se o jogo ainda não tiver sido ganho exibe a tela de sucesso e continua
-                                            DrawTexture(levelComplete, 0, 0, WHITE);
+                                            DrawTexture(TexturaIdioma(levelComplete, levelCompleteIngles), 0, 0, WHITE);
                                             EndDrawing();
                                             PlaySound(somLevelComplete);
                                             WaitTime(3);
@@ -1730,55 +1803,55 @@ int main(void)
                                     }
                                     //Desenhos do HUD superior
                                     DrawRectangle(0, 0, LARGURA, HUD, BLUE);
-                                    DrawText(TextFormat(("Fase: %d / %d"), jogador.faseAtual, numeroDeMapas), LARGURA / 128, (HUD / 4), 50, BLACK);
+                                    DrawText(TextFormat((Texto("Fase: %d / %d", "Level: %d / %d")), jogador.faseAtual, numeroDeMapas), LARGURA / 128, (HUD / 4), 50, BLACK);
                                     DrawText(TextFormat("%s", nomeDoJogo), LARGURA * 17 / 64, (HUD / 4), 40, RED);
                                     if(dificuldade == 1)//Desenha a dificuldade selecionada
                                     {
-                                        DrawText(TextFormat(("Dificuldade: Facil"), jogador.faseAtual), LARGURA * 5 / 8, (HUD / 4), 50, BLACK);
+                                        DrawText(TextFormat((Texto("Dificuldade: Facil", "Difficulty: Easy")), jogador.faseAtual), LARGURA * 5 / 8, (HUD / 4), 50, BLACK);
                                     }
                                     else
                                     {
-                                        DrawText(TextFormat(("Dificuldade: Dificil"), jogador.faseAtual), LARGURA * 5 / 8, (HUD / 4), 50, BLACK);
+                                        DrawText(TextFormat((Texto("Dificuldade: Dificil", "Difficulty: Hard")), jogador.faseAtual), LARGURA * 5 / 8, (HUD / 4), 50, BLACK);
                                     }
                                     //Desenhos do HUD inferior
                                     DrawRectangle(0, ALTURA - HUD, LARGURA, HUD, BLUE);
                                     DrawTexture(coletavel, LARGURA / 128, ALTURA - (HUD / 2), WHITE);
-                                    DrawText(TextFormat(("Coletaveis: %d"), jogador.coletaveis), LARGURA / 32, ALTURA - (HUD / 2), 25, BLACK);
+                                    DrawText(TextFormat((Texto("Coletaveis: %d", "Coins: %d")), jogador.coletaveis), LARGURA / 32, ALTURA - (HUD / 2), 25, BLACK);
                                     DrawTexture(reliquia.reliquia, LARGURA * 12 / 64, ALTURA - (HUD / 2), WHITE);
-                                    DrawText(TextFormat(("Reliquias: %d / %d"), jogador.reliquias, numeroDeMapas), LARGURA * 14 / 64, ALTURA - (HUD / 2), 25, BLACK);
+                                    DrawText(TextFormat((Texto("Reliquias: %d / %d", "Relics: %d / %d")), jogador.reliquias, numeroDeMapas), LARGURA * 14 / 64, ALTURA - (HUD / 2), 25, BLACK);
                                     DrawTexture(vida, LARGURA * 53 / 128, ALTURA - (HUD / 2), WHITE);
                                     if(jogador.modoDeus == 1)//Mostra a vida como 999 caso o modo Deus esteja ativado independente da dificuldade, pois a vida no modo é infinita
                                     {
-                                        DrawText("Vidas: 999", LARGURA * 28 / 64, ALTURA - (HUD / 2), 25, BLACK);
+                                        DrawText(Texto("Vidas: 999", "Lives: 999"), LARGURA * 28 / 64, ALTURA - (HUD / 2), 25, BLACK);
                                     }
                                     else if(dificuldade == 1)//Mostra a vida caso a dificuldade seja fácil
                                     {
-                                        DrawText(TextFormat(("Vidas: %d"), jogador.vidaTotal), LARGURA * 28 / 64, ALTURA - (HUD / 2), 25, BLACK);
+                                        DrawText(TextFormat((Texto("Vidas: %d", "Lives: %d")), jogador.vidaTotal), LARGURA * 28 / 64, ALTURA - (HUD / 2), 25, BLACK);
                                     }
                                     else//Mostra a vida como 1 caso a dificuldade seja difícil, pois qualquer colisão com inimigos ou espinhos resulta em morte
                                     {
-                                        DrawText("Vidas: 1", LARGURA * 28 / 64, ALTURA - (HUD / 2), 25, BLACK);
+                                        DrawText(Texto("Vidas: 1", "Lives: 1"), LARGURA * 28 / 64, ALTURA - (HUD / 2), 25, BLACK);
                                     }
                                     DrawTexture(jogador.objeto, LARGURA * 141 / 256, ALTURA - (HUD / 2) + 5, WHITE);
                                     //Objetos disponíveis
                                     if(jogador.coletaveis < COLETAVEIS_PARA_OBJETO * dificuldade) //0 se o jogador não possuir o mínimo para um objeto
                                     {
-                                        DrawText("Objetos Disponiveis: 0", LARGURA * 72 / 128, ALTURA - (HUD / 2), 25, BLACK);
+                                        DrawText(Texto("Objetos Disponiveis: 0", "Throws Left: 0"), LARGURA * 72 / 128, ALTURA - (HUD / 2), 25, BLACK);
                                     }
                                     else if(jogador.coletaveis < COLETAVEIS_PARA_OBJETO * dificuldade * 2)//Para todos os seguintes, mostra o número disponível pelo número de coletáveis menos o número de objetos arremessados
                                     {
-                                        DrawText(TextFormat(("Objetos Disponiveis: %d"), 1 - jogador.objetosArremessados), LARGURA * 72 / 128, ALTURA - (HUD / 2), 25, BLACK);
+                                        DrawText(TextFormat((Texto("Objetos Disponiveis: %d", "Throws Left: %d")), 1 - jogador.objetosArremessados), LARGURA * 72 / 128, ALTURA - (HUD / 2), 25, BLACK);
                                     }
                                     else if(jogador.coletaveis < COLETAVEIS_PARA_OBJETO * dificuldade * 3)
                                     {
-                                        DrawText(TextFormat(("Objetos Disponiveis: %d"), 2 - jogador.objetosArremessados), LARGURA * 72 / 128, ALTURA - (HUD / 2), 25, BLACK);
+                                        DrawText(TextFormat((Texto("Objetos Disponiveis: %d", "Throws Left: %d")), 2 - jogador.objetosArremessados), LARGURA * 72 / 128, ALTURA - (HUD / 2), 25, BLACK);
                                     }
                                     else
                                     {
-                                        DrawText(TextFormat(("Objetos Disponiveis: %d"), 3 - jogador.objetosArremessados), LARGURA * 72 / 128, ALTURA - (HUD / 2), 25, BLACK);
+                                        DrawText(TextFormat((Texto("Objetos Disponiveis: %d", "Throws Left: %d")), 3 - jogador.objetosArremessados), LARGURA * 72 / 128, ALTURA - (HUD / 2), 25, BLACK);
                                     }
                                     DrawTexture(pontos, LARGURA * 101 / 128, ALTURA - (HUD / 2), WHITE);
-                                    DrawText(TextFormat(("Pontos: %d"), jogador.pontuacao), LARGURA * 13 / 16, ALTURA - (HUD / 2), 25, BLACK);
+                                    DrawText(TextFormat((Texto("Pontos: %d", "Points: %d")), jogador.pontuacao), LARGURA * 13 / 16, ALTURA - (HUD / 2), 25, BLACK);
                                     Musica(crumbling_castle,  musica);
                                     ClearBackground(WHITE);
                                     //Game Over!
@@ -1868,7 +1941,7 @@ int main(void)
                                                         {
                                                             PlaySound(selecionar);
                                                             PlaySound(config);
-                                                            Config(intrasport, &musica, controles, introducao, selecionar, &dificuldade, &jogador.vida, &jogador.modoDeus); //Abre o menu de configurações
+                                                            Config(intrasport, &musica, controles, controlesIngles, introducao, selecionar, &dificuldade, &jogador.vida, &jogador.modoDeus); //Abre o menu de configurações
                                                             CarregaSkins(&skinDesbloqueada, &skinEscolhida, &jogador.skin, freiraClassica, freiraCelestial); //Recarrega as skins, caso os saves tenham sido formatados
                                                         }
                                                     }
@@ -1913,12 +1986,12 @@ int main(void)
                                                     break;
                                             }
                                             //Desenhos dos textos das opções
-                                            DrawText("Continuar Jogo", LARGURA / 2 - (MeasureText("Continuar Jogo", 60) / 2), ALTURA * 1 / 10, 60, WHITE);
-                                            DrawText("Salvar", LARGURA / 2 - (MeasureText("Salvar", 60) / 2), ALTURA * 2.5 / 10, 60, WHITE);
+                                            DrawText(Texto("Continuar Jogo", "Resume"), LARGURA / 2 - (MeasureText(Texto("Continuar Jogo", "Resume"), 60) / 2), ALTURA * 1 / 10, 60, WHITE);
+                                            DrawText(Texto("Salvar", "Save"), LARGURA / 2 - (MeasureText(Texto("Salvar", "Save"), 60) / 2), ALTURA * 2.5 / 10, 60, WHITE);
                                             DrawText("Config", LARGURA / 2 - (MeasureText("Config", 60) / 2), ALTURA * 4 / 10, 60, WHITE);
                                             DrawText("Skins", LARGURA / 2 - (MeasureText("Skins", 60) / 2), ALTURA * 5.5 / 10, 60, WHITE);
-                                            DrawText("Menu Principal", LARGURA / 2 - (MeasureText("Menu Principal", 60) / 2), ALTURA * 7 / 10, 60, WHITE);
-                                            DrawText("Sair Do Jogo", LARGURA / 2 - (MeasureText("Sair Do Jogo", 60) / 2), ALTURA * 8.5 / 10, 60, WHITE);
+                                            DrawText(Texto("Menu Principal", "Main Menu"), LARGURA / 2 - (MeasureText(Texto("Menu Principal", "Main Menu"), 60) / 2), ALTURA * 7 / 10, 60, WHITE);
+                                            DrawText(Texto("Sair Do Jogo", "Quit Game"), LARGURA / 2 - (MeasureText(Texto("Sair Do Jogo", "Quit Game"), 60) / 2), ALTURA * 8.5 / 10, 60, WHITE);
 
                                             if(IsKeyPressed(KEY_ESCAPE))
                                             {
@@ -1954,7 +2027,7 @@ int main(void)
                 {
                     PlaySound(selecionar);
                     PlaySound(config);
-                    Config(intrasport, &musica, controles, introducao, selecionar, &dificuldade, &jogador.vida, &jogador.modoDeus); //Abre o menu de configurações
+                    Config(intrasport, &musica, controles, controlesIngles, introducao, selecionar, &dificuldade, &jogador.vida, &jogador.modoDeus); //Abre o menu de configurações
                     CarregaSkins(&skinDesbloqueada, &skinEscolhida, &jogador.skin, freiraClassica, freiraCelestial); //Recarrega as skins, caso os saves tenham sido formatados
                 }
                 break;
@@ -2000,12 +2073,12 @@ int main(void)
 
         }
         //Textos das opções do menu principal
-        DrawText("Novo Jogo", LARGURA / 2 - (MeasureText("Novo Jogo", 60) / 2), ALTURA * 1.75 / 10, 60, WHITE);
-        DrawText("Continuar", LARGURA / 2 - (MeasureText("Continuar", 60) / 2), ALTURA * 3.25 / 10, 60, WHITE);
+        DrawText(Texto("Novo Jogo", "New Game"), LARGURA / 2 - (MeasureText(Texto("Novo Jogo", "New Game"), 60) / 2), ALTURA * 1.75 / 10, 60, WHITE);
+        DrawText(Texto("Continuar", "Continue"), LARGURA / 2 - (MeasureText(Texto("Continuar", "Continue"), 60) / 2), ALTURA * 3.25 / 10, 60, WHITE);
         DrawText("Config", LARGURA / 2 - (MeasureText("Config", 60) / 2), ALTURA * 4.75 / 10, 60, WHITE);
         DrawText("Skins", LARGURA / 2 - (MeasureText("Skins", 60) / 2), ALTURA * 6.25 / 10, 60, WHITE);
-        DrawText("Placar", LARGURA / 2 - (MeasureText("Placar", 60) / 2), ALTURA * 7.75 / 10, 60, WHITE);
-        DrawText("Sair", LARGURA / 2 - (MeasureText("Sair", 60) / 2), ALTURA * 9.25 / 10, 60, WHITE);
+        DrawText(Texto("Placar", "Scores"), LARGURA / 2 - (MeasureText(Texto("Placar", "Scores"), 60) / 2), ALTURA * 7.75 / 10, 60, WHITE);
+        DrawText(Texto("Sair", "Quit"), LARGURA / 2 - (MeasureText(Texto("Sair", "Quit"), 60) / 2), ALTURA * 9.25 / 10, 60, WHITE);
         //Mudar opção marcada
         SelecionadorMenus(&opcao, 6);
         Musica(intrasport, musica);

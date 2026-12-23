@@ -8,7 +8,7 @@
 through eight levels to recover the relic hidden in each one.** She punches through walls,
 throws objects at monsters, dodges spikes and reaches the portal at the end of every level.
 The relics decide the ending: bring back all eight for the good one, miss any and see the
-other. The game is in Portuguese.
+other. The game is in Portuguese, and the settings menu switches it to English.
 
 My first game project, written in C with [raylib](https://www.raylib.com/) in 2023 by
 Augusto Mattei Grohmann.
@@ -75,14 +75,14 @@ the pause menu saves the game exactly where it is. A game over deletes the slot.
 Finish the game with all eight relics to unlock the **Freira Celestial**: the same nun in a
 royal-blue habit with gold trim. Pick her in *Skins*, from the main menu or the pause menu. The
 unlock and your choice are kept in `skins.txt`, so they survive closing the game. *Formatar
-Saves e Placar* in the settings locks her again.
+Saves e Placar* (*Erase Saves and Scores*) in the settings locks her again.
 
 ### Scoreboard
 
 *Placar* lists the 10 best runs: name, points, how the run ended (the level of a game over, or
 which ending) and relics collected. When a run ends with a score that makes the list, you type
 your name, up to 12 letters and numbers. Runs in god mode don't count. *Formatar Saves e
-Placar* clears the list.
+Placar* (*Erase Saves and Scores*) clears the list.
 
 ## How it works
 
@@ -177,7 +177,9 @@ ojogo.cbp          Code::Blocks project
 
 ## Limitations
 
-- **Saves are plain text files** (`save1.txt` to `save3.txt`, `skins.txt` and `placar.txt`)
-  written next to the game. Only the pause menu writes the save slots.
+- **The voice lines are only in Portuguese.** The English option translates all the text and
+  the two images with words on them, but not the recorded voices.
+- **Saves are plain text files** (`save1.txt` to `save3.txt`, `skins.txt`, `placar.txt` and
+  `idioma.txt`) written next to the game. Only the pause menu writes the save slots.
 - **The source is saved as Latin-1**, so the accents in its Portuguese comments may look broken
   in editors and on GitHub.
