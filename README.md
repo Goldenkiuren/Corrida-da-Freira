@@ -183,3 +183,8 @@ ojogo.cbp          Code::Blocks project
   `idioma.txt`) written next to the game. Only the pause menu writes the save slots.
 - **The source is saved as Latin-1**, so the accents in its Portuguese comments may look broken
   in editors and on GitHub.
+
+## License
+
+The code is released under the [MIT License](LICENSE). Most of the art, music and sound effects
+are not ours: they come from other authors and are not covered by it.
