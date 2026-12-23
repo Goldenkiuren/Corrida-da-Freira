@@ -50,3 +50,19 @@ modules.order
 Module.symvers
 Mkfile.old
 dkms.conf
+
+# Code::Blocks build output and per-user files
+bin/
+obj/
+*.depend
+*.layout
+
+# Audio editor cache
+*.sfk
+
+# Files the game writes while playing
+save1.txt
+save2.txt
+save3.txt
+skins.txt
+placar.txt
