@@ -745,7 +745,7 @@ int main(void)
 	int j, k = 0;
 	char mapaAtual[20], mapaFundo[30];
 	char posicoesDaTela[LINHAS][COLUNAS];
-    char nomeDoJogo[40] = {"A Jornada da Freira"};
+    char nomeDoJogo[40] = {"Corrida da Freira"};
 	JOGADOR jogador;
 	MONSTRO monstros[MAX_MONSTROS];
 	SAVES saves;
@@ -757,7 +757,7 @@ int main(void)
     //--------------------------------------------------------------------------------------
     //Inicializações
     //--------------------------------------------------------------------------------------
-    InitWindow(LARGURA, ALTURA, "A Jornada da Freira");//Inicializa janela, com certo tamanho e título
+    InitWindow(LARGURA, ALTURA, "Corrida da Freira");//Inicializa janela, com certo tamanho e título
     SetExitKey(KEY_NULL);//Impede que o ESC feche o jogo, pois ele é usado para pausar e sair dos menus
     InitAudioDevice();//Inicia dispostivi de som
     SetTargetFPS(60);// Ajusta a execução do jogo para 60 frames por segundo

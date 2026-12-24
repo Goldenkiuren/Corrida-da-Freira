@@ -1,10 +1,10 @@
-# A Jornada da Freira
+# Corrida da Freira
 
 [![C](https://img.shields.io/badge/language-C-A8B9CC?logo=c&logoColor=white)](main.c)
 [![raylib](https://img.shields.io/badge/engine-raylib-black?logo=raylib&logoColor=white)](https://www.raylib.com/)
 [![Windows | Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0078D6)](#getting-started)
 
-**A Jornada da Freira ("The Nun's Journey") is a 2D platformer in which a nun fights her way
+**Corrida da Freira ("The Nun's Race") is a 2D platformer in which a nun fights her way
 through eight levels to recover the relic hidden in each one.** She punches through walls,
 throws objects at monsters, dodges spikes and reaches the portal at the end of every level.
 The relics decide the ending: bring back all eight for the good one, miss any and see the
