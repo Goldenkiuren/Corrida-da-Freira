@@ -1,5 +1,7 @@
 # Corrida da Freira
 
+*[Leia em português](README.pt-BR.md)*
+
 [![C](https://img.shields.io/badge/language-C-A8B9CC?logo=c&logoColor=white)](main.c)
 [![raylib](https://img.shields.io/badge/engine-raylib-black?logo=raylib&logoColor=white)](https://www.raylib.com/)
 [![Windows | Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0078D6)](#getting-started)
